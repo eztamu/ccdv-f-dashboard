@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F 学習ダッシュボード</title>
+<style>
+
+:root {
+  --surface:#F5F6F9; --card:#FFFFFF; --ink:#1C2536; --sub:#5C6678; --line:#E3E6EE;
+  --accent:#3B55C4; --accent-soft:#E7EBFA; --ok:#1E7F4F; --ok-soft:#E2F2E9;
+  --ng:#C2403B; --ng-soft:#F9E7E6; --due:#B07C1F; --due-soft:#F7EEDC;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --surface:#12161F; --card:#1B2230; --ink:#E7EBF4; --sub:#98A2B6; --line:#2A3245;
+  --accent:#5D74D8; --accent-soft:#232C4A; --ok:#3A9A6D; --ok-soft:#1B3128;
+  --ng:#C95F5B; --ng-soft:#3A2323; --due:#A9843C; --due-soft:#332B18;
+} }
+:root[data-theme="light"] {
+  --surface:#F5F6F9; --card:#FFFFFF; --ink:#1C2536; --sub:#5C6678; --line:#E3E6EE;
+  --accent:#3B55C4; --accent-soft:#E7EBFA; --ok:#1E7F4F; --ok-soft:#E2F2E9;
+  --ng:#C2403B; --ng-soft:#F9E7E6; --due:#B07C1F; --due-soft:#F7EEDC;
+}
+:root[data-theme="dark"] {
+  --surface:#12161F; --card:#1B2230; --ink:#E7EBF4; --sub:#98A2B6; --line:#2A3245;
+  --accent:#5D74D8; --accent-soft:#232C4A; --ok:#3A9A6D; --ok-soft:#1B3128;
+  --ng:#C95F5B; --ng-soft:#3A2323; --due:#A9843C; --due-soft:#332B18;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--surface); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;
+  line-height:1.6; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:660px; margin:0 auto; padding:16px 16px 48px; display:flex; flex-direction:column; gap:14px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+.eyebrow { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--sub); font-weight:600; }
+.chip-new { background:var(--due-soft); color:var(--due); margin-left:6px; }
+.chip { display:inline-block; font-size:12px; font-weight:600; padding:2px 10px; border-radius:999px;
+  background:var(--accent-soft); color:var(--accent); }
+button { font:inherit; cursor:pointer; }
+button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+.num { font-variant-numeric:tabular-nums; }
+
+.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+.tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 10px; text-align:center; }
+.tile .v { font-size:24px; font-weight:750; line-height:1.2; }
+.tile .k { font-size:11px; color:var(--sub); font-weight:600; }
+.hero { display:flex; gap:16px; align-items:center; }
+.ring { flex:0 0 128px; }
+.ring text.rv { font-size:30px; font-weight:750; fill:var(--ink); }
+.ring text.ru { font-size:10px; fill:var(--sub); font-weight:600; }
+.hero-right { flex:1; min-width:0; }
+.hero-right .cd { font-size:14px; color:var(--sub); font-weight:600; }
+.hero-right .cd b { font-size:22px; color:var(--ink); }
+.milestones { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+.ms { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--sub); }
+.ms.done { background:var(--ok-soft); color:var(--ok); border-color:transparent; }
+.formula { font-size:11px; color:var(--sub); margin-top:8px; }
+.actions { display:flex; flex-direction:column; gap:10px; margin-top:10px; }
+.action { display:flex; gap:10px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+.action .n { flex:0 0 22px; height:22px; border-radius:50%; background:var(--accent-soft); color:var(--accent);
+  font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; }
+.action .body { flex:1; min-width:0; }
+.action .t { font-weight:700; font-size:14px; }
+.action .d { font-size:12px; color:var(--sub); }
+.action .impact { flex:0 0 auto; text-align:right; }
+.action .impact .pt { font-weight:800; color:var(--accent); font-size:14px; }
+.action .impact .min { font-size:11px; color:var(--sub); }
+.abtn { display:inline-block; font-size:12px; font-weight:700; text-decoration:none; padding:4px 10px;
+  border-radius:8px; background:var(--accent); color:#fff; margin-top:4px; margin-right:6px; }
+.abtn.ghost { background:var(--accent-soft); color:var(--accent); }
+.solve { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.solve .abtn { margin:0; padding:8px 12px; font-size:13px; }
+.domrow { display:grid; grid-template-columns:2.6em 1fr 3.2em; align-items:center; gap:10px; margin-top:10px; }
+.domrow .lab { font-weight:700; font-size:13px; }
+.domname { font-size:12px; color:var(--sub); margin:2px 0 0; }
+.bar { height:14px; background:var(--line); border-radius:4px; overflow:hidden; }
+.bar > div { height:100%; background:var(--accent); border-radius:4px 0 0 4px; }
+.bar > div.full { border-radius:4px; }
+.pct { font-size:13px; color:var(--sub); text-align:right; }
+.skills { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.skill { display:flex; justify-content:space-between; gap:10px; align-items:baseline; font-size:13.5px; }
+.skill .lv { flex:0 0 auto; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:6px;
+  border:1px solid var(--line); color:var(--sub); }
+.skill .lv.l3 { background:var(--accent-soft); color:var(--accent); border-color:transparent; }
+.skill .lv.l4 { background:var(--ok-soft); color:var(--ok); border-color:transparent; }
+.trend { display:flex; align-items:flex-end; gap:3px; height:72px; margin-top:10px; }
+.tcol { flex:1; display:flex; flex-direction:column; justify-content:flex-end; gap:2px; height:100%; }
+.tcol .ok { background:var(--accent); border-radius:3px 3px 0 0; }
+.tcol .ng { background:var(--line); border-radius:2px; }
+.tlabels { display:flex; gap:3px; margin-top:4px; }
+.tlabels span { flex:1; text-align:center; font-size:9.5px; color:var(--sub); }
+.duelist { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+.due-item { display:flex; gap:10px; align-items:baseline; font-size:14px; }
+.due-badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--card);
+  border:1px solid var(--line); color:var(--sub); flex:0 0 auto; }
+.due-item.due-now .due-badge { background:var(--due-soft); color:var(--due); border-color:transparent; }
+.empty { color:var(--sub); font-size:14px; }
+.legend { display:flex; gap:14px; font-size:11.5px; color:var(--sub); margin-top:6px; }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px; }
+footer { color:var(--sub); font-size:12px; text-align:center; }
+footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <span class="eyebrow">CCDV-F Study Dashboard</span>
+    <div style="display:flex; justify-content:space-between; align-items:baseline;">
+      <h1 style="font-size:22px; margin:2px 0;">合格までの現在地</h1>
+      <span class="eyebrow num" id="today-label">2026-12-13</span>
+    </div>
+  </div>
+
+  <div class="card hero">
+    <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="合格準備度 0 ポイント">
+      <circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="11"/>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="11"
+        stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"
+        transform="rotate(-90 60 60)"/>
+      <text class="rv num" x="60" y="60" text-anchor="middle" dominant-baseline="central">0</text>
+      <text class="ru" x="60" y="80" text-anchor="middle">/100 pt</text>
+    </svg>
+    <div class="hero-right">
+      <span class="eyebrow">合格準備度</span>
+      <div class="cd num" id="countdown">受験日まで <b id="days-left">14</b> 日</div>
+      <div class="milestones"><span class="ms">25pt</span><span class="ms">50pt</span><span class="ms">75pt</span><span class="ms">100pt</span></div>
+      <div class="formula">= Σ 配点% × 分野の習熟度（Lv0=0 → Lv3=0.7 → Lv5=1.0 の平均）</div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="tile"><div class="v num">0%</div><div class="k">網羅率（Lv3以上）</div></div>
+    <div class="tile"><div class="v num">0</div><div class="k">累計解答数</div></div>
+    <div class="tile"><div class="v num">0%</div><div class="k">全期間正答率</div></div>
+  </div>
+
+  <div class="card"><div id="mastery-card" data-built="2026-12-13" data-goal="50"><span class="eyebrow">🔁 今日の習得ループ</span><div class="t" style="font-weight:600;margin:6px 0 2px"><span id="ml-today">今日 0/50問</span>・連続達成 0日<span class="ml-asof"></span></div><div style="height:8px;border-radius:4px;background:var(--line);margin:6px 0 8px"><div id="ml-bar" style="height:8px;border-radius:4px;background:var(--accent);width:0%"></div></div><div class="d" style="margin-bottom:10px">復習の期日 0問<span class="ml-asof"></span> / 習得済み 0問（一度でも誤答 0問）。誤答した問題を、日をおいて3回連続で正解すると習得済みになります</div><a class="abtn" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?mode=review&amp;n=10">▶ 10問（復習）</a></div></div>
+
+  <div class="card">
+    <span class="eyebrow">次の一手（効果の大きい順）</span>
+    <div class="actions"><div class="action"><span class="n num">1</span><div class="body"><div class="t">V2 クイズ 8問で新規開拓</div><div class="d">アプリケーションと統合（残り4スキル）</div><a class="abtn" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?ids=V2-q001,V2-q002,V2-q003,VPUR-q012,VPUR-q014,VPUR-q035,V2-q004,V2-q005">▶ 今すぐ演習</a></div><div class="impact"><div class="pt num">+14.0pt</div><div class="min num">≈16分</div></div></div><div class="action"><span class="n num">2</span><div class="body"><div class="t">習得ループ 10問</div><div class="d">期日の来た復習を優先し、残りは新規問題</div><a class="abtn ghost" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?mode=review&amp;n=10">▶ 10問（復習）</a></div><div class="impact"><div class="pt num">実戦力UP</div><div class="min num">≈20分</div></div></div></div>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">分野別に解く</span>
+    <div class="solve"><a class="abtn ghost" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?domain=V1&amp;n=10" title="エージェントとワークフロー">V1 ▶ 10問</a><a class="abtn ghost" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?domain=V2&amp;n=10" title="アプリケーションと統合">V2 ▶ 10問</a><a class="abtn ghost" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?domain=V3&amp;n=10" title="Claude Code">V3 ▶ 10問</a><a class="abtn ghost" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?domain=V4&amp;n=10" title="評価、テスト、デバッグ">V4 ▶ 10問</a><a class="abtn ghost" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?domain=V5&amp;n=10" title="モデルの選択と最適化">V5 ▶ 10問</a><a class="abtn ghost" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?domain=V6&amp;n=10" title="プロンプトとコンテキストのエンジニアリング">V6 ▶ 10問</a><a class="abtn ghost" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?domain=V7&amp;n=10" title="セキュリティと安全性">V7 ▶ 10問</a><a class="abtn ghost" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?domain=V8&amp;n=10" title="ツールとMCP">V8 ▶ 10問</a><a class="abtn" href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html?mode=exam">⏱ 本番通し（70問・120分）</a></div>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">分野別の網羅率（配点順）</span>
+    <div class="domrow"><span class="lab">V2</span><div class="bar"><div class="" style="width:0%"></div></div><span class="pct num">0%</span></div><p class="domname">アプリケーションと統合（配点 20%）</p><div class="domrow"><span class="lab">V1</span><div class="bar"><div class="" style="width:0%"></div></div><span class="pct num">0%</span></div><p class="domname">エージェントとワークフロー（配点 17%）</p><div class="domrow"><span class="lab">V6</span><div class="bar"><div class="" style="width:0%"></div></div><span class="pct num">0%</span></div><p class="domname">プロンプトとコンテキストのエンジニアリング（配点 15%）</p><div class="domrow"><span class="lab">V5</span><div class="bar"><div class="" style="width:0%"></div></div><span class="pct num">0%</span></div><p class="domname">モデルの選択と最適化（配点 12%）</p><div class="domrow"><span class="lab">V4</span><div class="bar"><div class="" style="width:0%"></div></div><span class="pct num">0%</span></div><p class="domname">評価、テスト、デバッグ（配点 10%）</p><div class="domrow"><span class="lab">V8</span><div class="bar"><div class="" style="width:0%"></div></div><span class="pct num">0%</span></div><p class="domname">ツールとMCP（配点 10%）</p><div class="domrow"><span class="lab">V3</span><div class="bar"><div class="" style="width:0%"></div></div><span class="pct num">0%</span></div><p class="domname">Claude Code（配点 8%）</p><div class="domrow"><span class="lab">V7</span><div class="bar"><div class="" style="width:0%"></div></div><span class="pct num">0%</span></div><p class="domname">セキュリティと安全性（配点 8%）</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">スキル別レベル（24スキル）</span>
+    <p class="domname" style="margin-top:12px"><b>V1</b> エージェントとワークフロー（配点 17%）</p><div class="skills"><div class="skill"><span><b>V1-1</b> アーキテクチャとランタイムの選択</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V1-2</b> Agent SDKによる構築とフック</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V1-3</b> エージェントパターンの診断</span><span class="lv num">Lv0</span></div></div><p class="domname" style="margin-top:12px"><b>V2</b> アプリケーションと統合（配点 20%）</p><div class="skills"><div class="skill"><span><b>V2-1</b> Messages APIの仕組み</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V2-2</b> アプリケーション境界とサーフェスごとの動作</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V2-3</b> 設定とSDLCへの統合</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V2-4</b> 統合のレジリエンス</span><span class="lv num">Lv0</span></div></div><p class="domname" style="margin-top:12px"><b>V3</b> Claude Code（配点 8%）</p><div class="skills"><div class="skill"><span><b>V3-1</b> Claude Codeの操作</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V3-2</b> Claude Codeのカスタマイズと拡張</span><span class="lv num">Lv0</span></div></div><p class="domname" style="margin-top:12px"><b>V4</b> 評価、テスト、デバッグ（配点 10%）</p><div class="skills"><div class="skill"><span><b>V4-1</b> 評価の設計</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V4-2</b> 障害モードの診断</span><span class="lv num">Lv0</span></div></div><p class="domname" style="margin-top:12px"><b>V5</b> モデルの選択と最適化（配点 12%）</p><div class="skills"><div class="skill"><span><b>V5-1</b> 生成の仕組みとモデルのオプション</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V5-2</b> モデルティアの選択とリリース計画</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V5-3</b> コストの診断と最適化</span><span class="lv num">Lv0</span></div></div><p class="domname" style="margin-top:12px"><b>V6</b> プロンプトとコンテキストのエンジニアリング（配点 15%）</p><div class="skills"><div class="skill"><span><b>V6-1</b> 長時間実行セッションのコンテキスト管理</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V6-2</b> プロンプトの改訂</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V6-3</b> 構造化出力と防御的パース</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V6-4</b> グラウンディングと出典の引用</span><span class="lv num">Lv0</span></div></div><p class="domname" style="margin-top:12px"><b>V7</b> セキュリティと安全性（配点 8%）</p><div class="skills"><div class="skill"><span><b>V7-1</b> プロンプトインジェクションとジェイルブレイクへの防御</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V7-2</b> 決定論的なガードレールと最小権限</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V7-3</b> APIキーと認証情報の取り扱い</span><span class="lv num">Lv0</span></div></div><p class="domname" style="margin-top:12px"><b>V8</b> ツールとMCP（配点 10%）</p><div class="skills"><div class="skill"><span><b>V8-1</b> ツールの設計とレスポンスの整形</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V8-2</b> MCPサーバーの開発と統合</span><span class="lv num">Lv0</span></div><div class="skill"><span><b>V8-3</b> 機能の提供手段の選択</span><span class="lv num">Lv0</span></div></div>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">正答率トレンド（14日）</span>
+    <div class="trend" role="img" aria-label="日別の正答・誤答数"><div class="tcol" title="2026-11-30: 正答0 誤答0"></div><div class="tcol" title="2026-12-01: 正答0 誤答0"></div><div class="tcol" title="2026-12-02: 正答0 誤答0"></div><div class="tcol" title="2026-12-03: 正答0 誤答0"></div><div class="tcol" title="2026-12-04: 正答0 誤答0"></div><div class="tcol" title="2026-12-05: 正答0 誤答0"></div><div class="tcol" title="2026-12-06: 正答0 誤答0"></div><div class="tcol" title="2026-12-07: 正答0 誤答0"></div><div class="tcol" title="2026-12-08: 正答0 誤答0"></div><div class="tcol" title="2026-12-09: 正答0 誤答0"></div><div class="tcol" title="2026-12-10: 正答0 誤答0"></div><div class="tcol" title="2026-12-11: 正答0 誤答0"></div><div class="tcol" title="2026-12-12: 正答0 誤答0"></div><div class="tcol" title="2026-12-13: 正答0 誤答0"></div></div>
+    <div class="tlabels"><span>30</span><span>1</span><span></span><span></span><span></span><span></span><span></span><span>7</span><span></span><span></span><span></span><span></span><span></span><span>13</span></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>正答</span><span><i style="background:var(--line)"></i>誤答</span></div>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">弱点スキルの復習キュー（<span id="due-count">0</span>件が今日期日）</span>
+    <div class="duelist"><p class="empty">弱点はまだ登録されていません（誤答すると自動で入ります）</p></div>
+  </div>
+
+  <footer>
+    <a href="https://eztamu.github.io/ccdv-f-dashboard/quiz.html">📝 模擬クイズ</a><br>
+    最終ビルド: 2026-12-13
+  </footer>
+</div>
+<script>
+const D = {"exam_date": "2026-12-27"};
+const dayMs = 86400000;
+const pad = (n) => String(n).padStart(2, "0");
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const todayStr = today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate());
+document.getElementById("today-label").textContent = todayStr;
+
+// MASTERY-STALE-BEGIN
+// 習得ループカードはビルド時点の数字。閲覧日がビルド日と違えば「今日 n/50」を 0 に戻し、
+// 連続達成・復習期日の数には（M/D時点）を付けて古い数字を今日のものとして見せない。
+function applyMasteryStale(card, todayStr) {
+  const built = card && card.dataset && card.dataset.built;
+  if (!built || built === todayStr) return false;
+  const todayEl = card.querySelector("#ml-today");
+  if (todayEl) todayEl.textContent = "今日 0/" + (card.dataset.goal || "50") + "問";
+  const bar = card.querySelector("#ml-bar");
+  if (bar) bar.style.width = "0%";
+  const [, mm, dd] = built.split("-").map(Number);
+  for (const el of card.querySelectorAll(".ml-asof")) el.textContent = "（" + mm + "/" + dd + "時点）";
+  return true;
+}
+// MASTERY-STALE-END
+applyMasteryStale(document.getElementById("mastery-card"), todayStr);
+
+// 受験日カウントダウン（閲覧時点で再計算）
+if (D.exam_date) {
+  const [y, m, d] = D.exam_date.split("-").map(Number);
+  const left = Math.round((new Date(y, m - 1, d) - today) / dayMs);
+  document.getElementById("days-left").textContent = left >= 0 ? String(left) : "0";
+}
+
+// 復習キュー: 閲覧日基準で「今日期日」を判定
+let dueCount = 0;
+for (const item of document.querySelectorAll(".due-item[data-date]")) {
+  const d = item.dataset.date;
+  const badge = item.querySelector(".due-badge");
+  if (d <= todayStr) {
+    item.classList.add("due-now");
+    badge.textContent = "期日到来";
+    dueCount += 1;
+  } else {
+    badge.textContent = "予定 " + d.slice(5);
+  }
+}
+document.getElementById("due-count").textContent = dueCount;
+</script>
+</body>
+</html>
